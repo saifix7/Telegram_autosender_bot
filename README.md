@@ -1,84 +1,162 @@
 # 🤖 Zentrix AutoSender Bot (Safe Mode)
 
-Ek powerful aur lightweight **Telegram AutoSender Bot** — Python mein bana hua, jo admin ke liye messages ko lagatar (safe speed ke saath) kisi bhi user, group ya channel mein bhejne mein madad karta hai.
+A lightweight, admin-only **Telegram AutoSender Bot** written in Python. It sends messages continuously to any user, group, or channel with a safe delay and automatic FloodWait handling. Built to run smoothly on **Termux (Android)** as well as any Linux/Windows machine.
 
-> ⚡ Safe delay system ke saath — FloodWait (429) handle karke automatic retry — taaki bot smooth chale.
+> ⚠️ No token or credential is hardcoded anywhere — everything is loaded from your local `.env` file, which is protected by `.gitignore`.
 
 ---
 
 ## ✨ Features
 
-- 📤 **DM AutoSender** — Kisi bhi user ko (`@username` ya `Chat ID`) lagatar message bhejo
-- 📢 **Group/Channel AutoSender** — Group ya channel mein loop mode mein message send karo
-- ⚙️ **ON/OFF Toggle** — Ek tap mein bot ko start ya pause karo
-- 🛑 **Emergency STOP LOOP** — Kisi bhi waqt loop ko turant roko
-- ⏳ **Safe Speed Delay** — Configurable delay (`SAFE_DELAY`) se ban se bacho
-- 🔄 **Auto FloodWait Handling** — Telegram ka 429 error automatic retry ke saath handle hota hai
-- 🔐 **Admin Only Access** — Sirf admin hi bot control kar sakta hai, koi aur access nahi
-- 🧵 **Threading** — Loop background mein chalta hai, baaki commands kaam karte rehte hain
-- 📱 **Reply Keyboard Menu** — Easy button-based interface
+- 📤 **DM AutoSender** — Send messages continuously to any user (`@username` or Chat ID)
+- 📢 **Group/Channel AutoSender** — Loop messages into any group or channel
+- ⚙️ **ON/OFF Toggle** — Start or pause the bot with one tap
+- 🛑 **Emergency STOP LOOP** — Instantly stop any running message loop
+- ⏳ **Safe Delay** — Configurable `SAFE_DELAY` to avoid rate limits/bans
+- 🔄 **Auto FloodWait Handling** — Telegram 429 errors are handled with automatic retry
+- 🔐 **Admin-Only Access** — Only the configured `ADMIN_ID` can control the bot
+- 🧵 **Thread-Safe Loops** — Multiple loops can't conflict; old loops are safely stopped
+- ✅ **Clear Config Errors** — Missing/invalid `.env` values show readable errors, not crashes
 
 ---
 
-## 🚀 Installation
+## 📁 Project Structure
 
-### 1. Repository clone karo
+```
+Telegram_autosender_bot/
+├── Bot.py              # Main bot code
+├── requirements.txt    # Python dependencies
+├── .env                # Your secrets (local only — NOT in the repo)
+└── .gitignore          # Protects .env, *.enc and key files from being committed
+```
+
+---
+
+## 🚀 Installation on Termux (Android)
+
+### 1. Update packages & install Python + Git
+```bash
+pkg update && pkg upgrade -y
+pkg install python git -y
+```
+
+### 2. Clone the repository
 ```bash
 git clone https://github.com/saifix7/Telegram_autosender_bot.git
 cd Telegram_autosender_bot
 ```
 
-### 2. Dependencies install karo
+### 3. Install dependencies
 ```bash
-pip install pyTelegramBotAPI python-dotenv
+pip install -r requirements.txt
 ```
 
-### 3. Telegram Bot Token banao
-- [@BotFather](https://t.me/BotFather) par jao
-- `/newbot` command se apna bot banao
-- Token copy kar lo (jaise: `123456:ABC-DEF...`)
-
-### 4. Apna Admin ID lo
-- [@userinfobot](https://t.me/userinfobot) par `/start` bhejo
-- Apna numeric Chat ID note kar lo
-
-### 5. `.env` file banao (root folder mein)
+### 4. Create your `.env` file
+```bash
+nano .env
+```
+Paste this (replace with your own values):
 ```env
 BOT_TOKEN=123456:ABC-DEF_your_token_here
 ADMIN_ID=123456789
 SAFE_DELAY=0.05
 ```
-> ⚠️ `.env` file ko kabhi GitHub pe mat push karna — sirf local rakho!
+Save: `CTRL + X` → `Y` → `Enter`.
 
-### 6. Bot run karo
+**Where to get the values:**
+- `BOT_TOKEN` → Create a bot with [@BotFather](https://t.me/BotFather) via `/newbot`
+- `ADMIN_ID` → Send `/start` to [@userinfobot](https://t.me/userinfobot) to get your numeric ID
+- `SAFE_DELAY` → Delay in seconds between messages (e.g. `0.05`)
+
+### 5. Run the bot
 ```bash
 python Bot.py
 ```
-Console mein dikhega: `🚀 Zentrix AutoSender Safe Mode chalu ho gaya...` — matlab bot ready hai! ✅
+You'll see: `🚀 Zentrix AutoSender Safe Mode chalu ho gaya...` — the bot is live! ✅
 
 ---
 
-## 📖 Usage (Kaise use karein)
+## 🌙 Run in Background (Termux)
 
-1. Apne bot ko Telegram par `/start` bhejo (sirf admin ke account se)
-2. Menu se option chuno:
-   - **📤 Send to User (DM)** → Username/Chat ID daalo → Message likho
-   - **📢 Send to Group/Channel** → Group ka @username daalo → Message likho
-3. Loop shuru ho jayega — rokna ho to **🛑 STOP LOOP** dabao
-4. Bot band/start karna ho to **⚙️ Bot: ON/OFF** button use karo
+To keep the bot running after you close Termux:
+
+```bash
+# Start in background with nohup, output goes to bot.log
+nohup python Bot.py > bot.log 2>&1 &
+```
+
+```bash
+# Check if it's running
+ps aux | grep Bot.py
+
+# View live logs
+cat bot.log
+
+# Stop the bot
+pkill -f Bot.py
+```
+
+> 💡 Tip: Also enable **Termux wakelock** so Android doesn't kill the process:
+> `termux-wake-lock`
+
+---
+
+## 🔄 Updating from GitHub
+
+When the repo gets new updates:
+
+```bash
+cd Telegram_autosender_bot
+git pull origin main
+pip install -r requirements.txt
+python Bot.py
+```
+
+Your local `.env` file stays untouched — `git pull` only updates tracked files.
+
+---
+
+## 🧹 Deleting Files (rm Commands)
+
+Basic cleanup commands for Termux/Linux:
+
+```bash
+# Delete a single file
+rm filename.txt
+
+# Delete an empty directory
+rmdir foldername
+
+# Delete a directory with all its contents (⚠️ careful!)
+rm -rf foldername
+
+# Delete all log files in the folder
+rm *.log
+```
+
+⚠️ **Warning:** `rm` permanently deletes files — there's no recycle bin! Double-check the name before pressing Enter, especially with `rm -rf`.
+
+---
+
+## ⚠️ Security Notes
+
+- 🔒 **Never** commit your `.env` file — `.gitignore` already blocks it
+- 🤫 Never share your `BOT_TOKEN` publicly; anyone with it can control your bot
+- If a token leaks, revoke it immediately via [@BotFather](https://t.me/BotFather) (`/revoke`)
 
 ---
 
 ## ⚠️ Disclaimer
-Ye bot sirf educational/automation purposes ke liye hai. Telegram ke [Terms of Service](https://core.telegram.org/api/terms) ka palan karna user ki zimmedari hai. Spam ya misuse ke liye author responsible nahi hai.
+
+This project is for **educational and personal automation purposes only**. Misuse (spam, harassment) violates [Telegram's Terms of Service](https://core.telegram.org/api/terms). The author is not responsible for any misuse or account restrictions.
 
 ---
 
 ## ⭐ Support
 
-Agar ye project useful lage to **GitHub Star ⭐ zarur dena!** — Bilkul FREE hai aur mujhe motivate karta hai aur bhi acche tools banane ke liye! 🙏
+If you find this project useful, please **give it a Star ⭐ on GitHub** — it's completely free and motivates me to build more awesome tools! 🙏
 
-1. Repo page ke **top-right** mein ⭐ **Star** button dabao
-2. GitHub profile follow karo: [@saifix7](https://github.com/saifix7)
+1. Click the ⭐ **Star** button at the top-right of this repo
+2. Follow me on GitHub: [@saifix7](https://github.com/saifix7)
 
 **Made with ❤️ by [Saifix](https://github.com/saifix7)**
